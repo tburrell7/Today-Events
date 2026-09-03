@@ -1,12 +1,9 @@
 package main
 
-import (
-	"log"
-	"today-events/cmd/api"
-)
+import "log"
 
 func main() {
-	server := api.NewAPIServer(":8000")
+	server := NewAPIServer(":8000")
 	if err := server.Run(); err != nil {
 		log.Fatal(err)
 	}
