@@ -1,0 +1,28 @@
+name: Go Tests
+
+on:
+  push:
+    branches: [ "main" ] # Trigger on pushes to these branches
+  pull_request:
+    branches: [ "main" ] # Also useful to test pull requests
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod' # Automatically uses the Go version from your go.mod
+          cache: true               # Caches dependencies to speed up future runs
+
+      - name: Install dependencies
+        run: go mod download
+
+      - name: Run test suite
+        run: go test -v -race ./...
