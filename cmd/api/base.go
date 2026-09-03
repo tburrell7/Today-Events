@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-func baseRoute(w http.ResponseWriter, r *http.Request) {
+func baseRoute(w http.ResponseWriter, _ *http.Request) {
 	fmt.Fprint(w, "Running Today-Events")
 }
 

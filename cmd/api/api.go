@@ -10,7 +10,10 @@ type APIServer struct {
 	addr string
 }
 
+var EventList []events.Event
+
 func NewAPIServer(addr string) *APIServer {
+	EventList = make([]events.Event, 0)
 	return &APIServer{addr: addr}
 }
 
@@ -19,7 +22,7 @@ func (s *APIServer) Run() error {
 	baseRouter := baseHandler.RegisterRoutes()
 
 	// db dependency injection here
-	eventHandler := events.NewHandler()
+	eventHandler := events.NewHandler(&EventList)
 	eventRouter := eventHandler.RegisterRoutes()
 
 	router := http.NewServeMux()
