@@ -1,34 +1,44 @@
-package api
+package main
 
 import (
 	"log"
 	"net/http"
-	"today-events/services/events"
+	"today-events/internal/controllers"
+	"today-events/internal/repositories"
+	"today-events/internal/services/events"
 )
 
 type APIServer struct {
+	cfg        config
+	repository controllers.EventRepository
+	controller *controllers.EventController
+	handler    *events.Handler
+}
+
+type config struct {
 	addr string
 }
 
-var EventList []events.Event
-
 func NewAPIServer(addr string) *APIServer {
-	EventList = make([]events.Event, 0)
-	return &APIServer{addr: addr}
+	repository := repositories.NewInMemoryEventRepository()
+	controller := controllers.NewEventController(repository)
+	handler := events.NewHandler(controller)
+
+	return &APIServer{
+		cfg:        config{addr: addr},
+		repository: repository,
+		controller: controller,
+		handler:    handler,
+	}
 }
 
 func (s *APIServer) Run() error {
-	baseHandler := NewHandler()
-	baseRouter := baseHandler.RegisterRoutes()
 
-	// db dependency injection here
-	eventHandler := events.NewHandler(&EventList)
-	eventRouter := eventHandler.RegisterRoutes()
+	eventRouter := s.handler.RegisterRoutes()
 
 	router := http.NewServeMux()
-	router.Handle("/", baseRouter)
-	router.Handle("/events/", http.StripPrefix("/events", eventRouter))
+	router.Handle("/events/", eventRouter)
 
-	log.Println("Starting server on port", s.addr)
-	return http.ListenAndServe(s.addr, router)
+	log.Println("Starting server on port", s.cfg.addr)
+	return http.ListenAndServe(s.cfg.addr, router)
 }
