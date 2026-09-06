@@ -2,21 +2,31 @@ package controllers
 
 import (
 	"time"
+
+	"uuid"
 )
 
 type EventRepository interface {
 	List() ([]Event, error)
-	Create(Event) error
+	Create(CreateEventInput) (Event, error)
 }
 
-type EventInput struct {
-	Title string `json:"title"`
-	Date  string `json:"date"`
+type CreateEventReq struct {
+	Title string `json:"title" validate:"required"`
+	Date  string `json:"date" validate:"required"`
+}
+
+type CreateEventInput struct {
+	Title string
+	Date  time.Time
 }
 
 type Event struct {
-	Title string    `json:"title"`
-	Date  time.Time `json:"date"`
+	ID        uuid.UUID `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	Title     string    `json:"title"`
+	Date      time.Time `json:"date"`
 }
 
 type EventController struct {
@@ -24,21 +34,16 @@ type EventController struct {
 }
 
 func NewEventController(repository EventRepository) *EventController {
-	return &EventController{repository: repository}
+	return &EventController{repository}
 }
 
-func (ec *EventController) CreateEvent(input EventInput) (Event, error) {
+func (ec *EventController) CreateEvent(input CreateEventReq) (Event, error) {
 	date, err := time.Parse(time.RFC3339, input.Date)
 	if err != nil {
 		return Event{}, err
 	}
 
-	e := Event{Title: input.Title, Date: date}
-	if err := ec.repository.Create(e); err != nil {
-		return Event{}, err
-	}
-
-	return e, nil
+	return ec.repository.Create(CreateEventInput{Title: input.Title, Date: date})
 }
 
 func (ec *EventController) ListEvents() ([]Event, error) {

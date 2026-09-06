@@ -2,7 +2,10 @@ package repositories
 
 import (
 	"sync"
+	"time"
 	"today-events/internal/controllers"
+
+	"uuid"
 )
 
 type InMemoryEventRepository struct {
@@ -21,10 +24,19 @@ func (r *InMemoryEventRepository) List() ([]controllers.Event, error) {
 	return append([]controllers.Event(nil), r.events...), nil
 }
 
-func (r *InMemoryEventRepository) Create(event controllers.Event) error {
+func (r *InMemoryEventRepository) Create(input controllers.CreateEventInput) (controllers.Event, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
+	now := time.Now()
+	event := controllers.Event{
+		ID:        uuid.New(),
+		CreatedAt: now,
+		UpdatedAt: now,
+		Title:     input.Title,
+		Date:      input.Date,
+	}
+
 	r.events = append(r.events, event)
-	return nil
+	return event, nil
 }
